@@ -262,7 +262,7 @@ already in the libraries; these are for custom layouts and reviews.
 | Icon button | 40dp container, 48dp touch target, 24dp icon |
 | FAB small / regular / large | 40 / 56 / 96dp; corner medium / large / extra-large; icon 24 / 24 / 36dp |
 | Extended FAB | 56dp high, corner large, 16dp padding |
-| Navigation bar | 80dp (64dp short variant), 24dp icons, active indicator 32×64dp pill |
+| Navigation bar | 80dp (64dp short variant), 24dp icons, active indicator 64×32dp (w×h) pill |
 | Navigation rail | 96dp wide (80dp narrow variant); expanded rail opens to a drawer-like list |
 | Navigation drawer | 360dp wide; active indicator 56dp high, corner full |
 | Top app bar small / medium / large | 64 / 112 / 152dp |
@@ -290,7 +290,7 @@ already in the libraries; these are for custom layouts and reviews.
 ## 10. Icons
 
 Use **Material Symbols**, a variable font with four axes: `FILL` (0–1),
-`wght` (100–700), `GRAD` (-25–200), `opsz` (20–48). Three styles: Outlined
+`wght` (100–700), `GRAD` (-50–200; use -25 on dark backgrounds), `opsz` (20–48). Three styles: Outlined
 (default), Rounded, Sharp; pick one per app. Standard sizes 20, 24 (default),
 40, 48dp; match `opsz` to the rendered size. Fill 1 for the selected state of
 a navigation destination, 0 otherwise.

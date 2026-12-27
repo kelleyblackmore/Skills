@@ -23,8 +23,10 @@ site rather than guessing.
    states, accessibility and theming for free. The right library per platform
    is in `references/platforms.md`.
 2. **Colour by role, never by value.** Write `primary`, `on-primary`,
-   `surface-container-high`; never `#6750A4`. Every container colour is paired
-   with its `on-` colour for the content drawn on it.
+   `surface-container-high`; never `#6750A4`. Draw content in the matching
+   `on-` role: `on-primary-container` on `primary-container`, and `on-surface`
+   or `on-surface-variant` on every surface tier (there are no
+   `on-surface-container-*` tokens).
 3. **Type from the type scale.** Fifteen styles (display/headline/title/body/
    label × large/medium/small). Pick one; don't invent a 15sp or a weight.
 4. **Shape from the corner scale.** `extra-small` 4 · `small` 8 · `medium` 12 ·

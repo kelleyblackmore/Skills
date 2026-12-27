@@ -136,8 +136,10 @@ body {
 - Custom palettes from a brand colour: `ng generate @angular/material:theme-color`.
 - Use `var(--mat-sys-primary)`, `var(--mat-sys-body-large)` (a `font` shorthand),
   `var(--mat-sys-corner-medium)` in component styles.
-- Pre-v19 `define-light-theme` / `define-dark-theme` APIs are the M2-era
-  system; migrate rather than extend them.
+- `mat.define-theme` (v17–v18) is also M3, through the older Sass config
+  API; it still works but new code should use `mat.theme`. Only
+  `mat.define-light-theme` / `mat.define-dark-theme` are the M2-era system;
+  migrate those rather than extend them.
 
 ## 5. Web, Material Web components
 
@@ -185,12 +187,23 @@ npm install @material/material-color-utilities
 ```
 
 ```ts
-import {argbFromHex, hexFromArgb, themeFromSourceColor, applyTheme} from '@material/material-color-utilities';
+import {argbFromHex, hexFromArgb, Hct, MaterialDynamicColors, SchemeTonalSpot} from '@material/material-color-utilities';
 
-const theme = themeFromSourceColor(argbFromHex('#6750A4'));
-applyTheme(theme, {target: document.documentElement, dark: matchMedia('(prefers-color-scheme: dark)').matches});
-// sets --md-sys-color-* on <html>
+function applyScheme(seedHex: string, isDark: boolean, contrastLevel = 0) {
+  const scheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(seedHex)), isDark, contrastLevel);
+  const root = document.documentElement.style;
+  for (const color of new MaterialDynamicColors().allColors) {
+    root.setProperty(`--md-sys-color-${color.name.replace(/_/g, '-')}`, hexFromArgb(color.getArgb(scheme)));
+  }
+}
+applyScheme('#6750A4', matchMedia('(prefers-color-scheme: dark)').matches);
 ```
+
+Use a `DynamicScheme` (`SchemeTonalSpot`, `SchemeVibrant`, …) as above: it
+yields every current role, including `surface-container-*` and the `*-fixed`
+accents. The older `themeFromSourceColor` + `applyTheme` helpers emit only the
+legacy `Scheme` roles, so the surface tiers this skill relies on would be
+undefined.
 
 Define the rest of the system once:
 
@@ -244,8 +257,10 @@ Breakpoints: `@media (min-width: 600px)` and `(min-width: 840px)` for medium and
   an MUI app "Material 3".
 - **Material Components for Web (`@material/*` Sass packages, MDC Web)**: M2,
   archived. `@material/web` (section 5) is the M3 successor.
-- **Vuetify, Angular Material < v19 themes, Bootstrap "material" themes**:
-  M2-era colour systems (primary/accent/warn, no surface tiers). Vuetify 3's
+- **Angular Material themes built with `mat.define-light-theme` /
+  `mat.define-dark-theme`**, Vuetify, Bootstrap "material" themes: M2-era
+  colour systems (primary/accent/warn, no surface tiers). Angular's
+  `mat.define-theme` (v17–v18) and `mat.theme` (v19+) are M3. Vuetify 3's
   Material 3 blueprint approximates M3 colours but not components.
 - **Compose `androidx.compose.material`** and Android `Theme.MaterialComponents.*`:
   M2. Migrate to `material3` / `Theme.Material3.*`.
