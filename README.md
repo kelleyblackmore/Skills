@@ -23,6 +23,7 @@ specific job the way we want it done. Each skill is a folder with a `SKILL.md`
 | [clean-code](skills/clean-code/SKILL.md) | Readable code: naming, small single-purpose functions, guard clauses, explicit errors, why-comments, no dead code, safe refactoring |
 | [pragmatic-coding](skills/pragmatic-coding/SKILL.md) | Smallest change that solves the real problem: YAGNI, one source of truth, tracer bullets, fail fast, debug by evidence, finish the job |
 | [testing](skills/testing/SKILL.md) | Behaviour-focused tests: what and at which level to test, fakes at the edges, failing-test-first fixes, proving tests can fail, flaky-test causes, coverage, per-language commands |
+| [material-design-3](skills/material-design-3/SKILL.md) | Material Design 3 UI: official library per platform (Compose, Flutter, Angular, web), theme from a seed colour, colour roles and surface tiers, type/shape/elevation/motion tokens, window size classes, component choice, accessibility checks |
 
 Browse them at **https://kelleyblackmore.github.io/Skills/**.
 
