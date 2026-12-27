@@ -46,18 +46,166 @@ extensions/vscode/    # Agent Skills extension for VS Code, Cursor, Windsurf
 
 ## Using the skills
 
-Claude Code, per user:
+Copy each skill folder (`SKILL.md` plus any `scripts/`, `references/`, and
+`assets/`) into a directory the harness reads. After you update this repo,
+copy again so the installed skills match.
+
+Clone once:
 
 ```bash
 git clone https://github.com/kelleyblackmore/Skills ~/src/skills
+```
+
+On Windows, the same clone is `git clone https://github.com/kelleyblackmore/Skills $HOME\src\skills`.
+
+### Where each harness reads skills
+
+| Harness | User (every project) | Project |
+|---|---|---|
+| Shared / cross-agent | `~/.agents/skills` | `.agents/skills` |
+| Grok Build Agents Window, editor, legacy CLI | `~/.cursor/skills`, `~/.agents/skills` | `.cursor/skills`, `.agents/skills` |
+| Grok Build Terminal UI | `~/.grok/skills`, `~/.agents/skills` | `.grok/skills` |
+| Claude Code | `~/.claude/skills` | `.claude/skills` |
+| GitHub Copilot | `~/.copilot/skills`, `~/.agents/skills` | `.github/skills`, `.agents/skills`, `.claude/skills` |
+| Codex | `~/.agents/skills` (legacy: `~/.codex/skills`) | `.agents/skills` |
+| Gemini CLI | `~/.gemini/skills`, `~/.agents/skills` | `.gemini/skills`, `.agents/skills` |
+| OpenCode | `~/.config/opencode/skills`, `~/.agents/skills` | `.opencode/skills`, `.agents/skills` |
+| Windsurf | `~/.codeium/windsurf/skills`, `~/.agents/skills` | `.windsurf/skills`, `.agents/skills` |
+
+Grok Build also loads `~/.claude/skills` and `~/.codex/skills` for compatibility.
+Grok Build's built-in skills live in `~/.cursor/skills-cursor`.
+
+`~/.agents/skills` is the shared user folder for Grok Build, Codex, Copilot,
+Gemini CLI, OpenCode, and Windsurf. Claude Code reads `~/.claude/skills`.
+
+### Install every skill for your user account
+
+Pick the destination for the harness you use, then copy every skill folder into
+it. Repeat for each destination you need.
+
+```bash
+dest=~/.claude/skills          # change this per harness; see the table above
+mkdir -p "$dest"
+for skill in ~/src/skills/skills/*/; do
+  name=$(basename "$skill")
+  rm -rf "$dest/$name"
+  cp -R "$skill" "$dest/$name"
+done
+```
+
+Windows PowerShell:
+
+```powershell
+$src = "$HOME\src\skills\skills"
+$dest = "$HOME\.claude\skills"   # change this per harness; see the table above
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Get-ChildItem $src -Directory | ForEach-Object {
+  $target = Join-Path $dest $_.Name
+  if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+  Copy-Item $_.FullName $target -Recurse -Force
+}
+```
+
+To cover every harness in the table in one pass, use these destinations:
+
+```bash
+for dest in \
+  ~/.agents/skills \
+  ~/.cursor/skills \
+  ~/.grok/skills \
+  ~/.claude/skills \
+  ~/.copilot/skills \
+  ~/.codex/skills \
+  ~/.gemini/skills \
+  ~/.config/opencode/skills \
+  ~/.codeium/windsurf/skills
+do
+  mkdir -p "$dest"
+  for skill in ~/src/skills/skills/*/; do
+    name=$(basename "$skill")
+    rm -rf "$dest/$name"
+    cp -R "$skill" "$dest/$name"
+  done
+done
+```
+
+```powershell
+$src = "$HOME\src\skills\skills"
+$dests = @(
+  "$HOME\.agents\skills",
+  "$HOME\.cursor\skills",
+  "$HOME\.grok\skills",
+  "$HOME\.claude\skills",
+  "$HOME\.copilot\skills",
+  "$HOME\.codex\skills",
+  "$HOME\.gemini\skills",
+  "$HOME\.config\opencode\skills",
+  "$HOME\.codeium\windsurf\skills"
+)
+foreach ($dest in $dests) {
+  New-Item -ItemType Directory -Force -Path $dest | Out-Null
+  Get-ChildItem $src -Directory | ForEach-Object {
+    $target = Join-Path $dest $_.Name
+    if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+    Copy-Item $_.FullName $target -Recurse -Force
+  }
+}
+```
+
+### Per harness
+
+**Grok Build.** Copy into `~/.agents/skills` for both the Agents Window and the
+Terminal UI. Also copy into `~/.cursor/skills` for the Agents Window, editor,
+and legacy CLI, and into `~/.grok/skills` for the Terminal UI. Start a new chat,
+or reload the window, so Grok Build picks the skills up. Cloud Agents see
+personal skills after you turn on **Sync Skills for Cloud Agents** in
+Settings → Agents; that sync uses `~/.cursor/skills`.
+
+**Claude Code.** Copy into `~/.claude/skills`. For one project, copy into that
+project's `.claude/skills/`. Claude desktop and claude.ai: use **Download ZIP**
+on a skill's page on the [skills site](https://kelleyblackmore.github.io/Skills/),
+then upload it under Skills in Claude's settings.
+
+**GitHub Copilot.** Copy into `~/.copilot/skills` or `~/.agents/skills`. For one
+project, copy into `.github/skills/`, `.agents/skills/`, or `.claude/skills/`.
+
+**Codex.** Copy into `~/.agents/skills`. Codex still reads the legacy
+`~/.codex/skills` folder as well. For one project, copy into `.agents/skills/`.
+
+**Gemini CLI.** Copy into `~/.gemini/skills` or `~/.agents/skills`. For one
+project, copy into `.gemini/skills/` or `.agents/skills/`. You can also run
+`gemini skills install` against this repo, or `/skills link` a local skill
+folder. Check with `/skills list`.
+
+**OpenCode.** Copy into `~/.config/opencode/skills` or `~/.agents/skills`. For
+one project, copy into `.opencode/skills/` or `.agents/skills/`.
+
+**Windsurf.** Copy into `~/.codeium/windsurf/skills` or `~/.agents/skills`. For
+one project, copy into `.windsurf/skills/` or `.agents/skills/`.
+
+### One skill, or one project
+
+Copy a single folder when you only want that skill:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R ~/src/skills/skills/git-workflow ~/.claude/skills/git-workflow
+```
+
+For a project, copy into that project's harness folder from the table (for
+example `.claude/skills/` or `.agents/skills/`) and commit it so teammates and
+cloud agents get it too.
+
+A symlink from the clone also works on tools that follow links, and then
+`git pull` in `~/src/skills` updates the skill:
+
+```bash
 mkdir -p ~/.claude/skills
 ln -s ~/src/skills/skills/git-workflow ~/.claude/skills/git-workflow
 ```
 
-Per project: copy or symlink a skill folder into the project's `.claude/skills/`.
-
-Other agents: point the agent's instructions file (`AGENTS.md`, etc.) at the
-skill's `SKILL.md`.
+On Windows, use a directory junction if you prefer a link:
+`New-Item -ItemType Junction -Path "$HOME\.claude\skills\git-workflow" -Target "$HOME\src\skills\skills\git-workflow"`.
 
 ## Adding a skill
 
